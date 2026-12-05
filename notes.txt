@@ -1,0 +1,17 @@
+React has 4 layer architecture
+1.UI=>user ko kya dikhega plus navigation handling
+=>component
+=>pages
+
+2.Hook=>for managing data and api layers
+=>hooks
+
+3.State =>data ki state manage krna
+=>auth.context.jsx
+=>ai.context.jsx
+
+4.Api=>frontend api sai kaise interact krega (communication with backend)
+=>services
+    =>auth.api.js
+
+
