@@ -36,6 +36,15 @@ export const generateInterviewReport = async (
  * @description Service to get interview report based on interviewId
  */
 export const getInterviewReportById = async (interviewId) => {
-  const response = await api.get(`/api/interview/${interviewId}`);
+  const response = await api.get(`/api/interview/report/${interviewId}`);
   return response.data;
 };
+/**
+ * @description Service to generate resume pdf based on user self description, resume and job description
+ */
+export const generateResumePdf = async ({interviewReportId}) => {
+  const response = await api.post(`/api/interview/resume/pdf/${interviewReportId}`, null, {
+    responseType: "blob", // Important for handling binary data
+  });
+  return response.data;
+}

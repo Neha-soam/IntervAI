@@ -130,7 +130,22 @@ const RoadMapDay = ({ day }) => (
 // ── Main Component ────────────────────────────────────────────────────────────
 const Interview = () => {
   const [activeNav, setActiveNav] = useState("technical");
-  const { report, interviewId } = useInterview();
+  const { report, getReportById, loading, getResumePdf } = useInterview();
+  const { interviewId } = useParams();
+
+  useEffect(() => {
+    if (interviewId) {
+      getReportById(interviewId);
+    }
+  }, [interviewId]);
+
+  if (loading || !report) {
+    return (
+      <main className="loading-screen">
+        <h1>Loading your interview plan...</h1>
+      </main>
+    );
+  }
 
   const scoreColor =
     report.matchScore >= 80
@@ -158,8 +173,9 @@ const Interview = () => {
             ))}
           </div>
           <button
-            type="button"
-            onClick={handleDownloadResume}
+            onClick={() => {
+              getResumePdf({ interviewReportId: interviewId });
+            }}
             className="button primary-button"
           >
             <svg
