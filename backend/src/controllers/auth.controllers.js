@@ -41,7 +41,6 @@ async function registerUserController(req, res) {
   } catch (error) {
     console.error("Error registering user:", error);
     throw error;
-    return res.status(500).json({ message: "Internal server error" });
   }
 }
 /**
@@ -69,7 +68,15 @@ async function loginUserController(req, res) {
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
-    res.cookie("token", token); // 1 hour
+    const isProduction = process.env.NODE_ENV === "production";
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
+      maxAge: 60 * 60 * 1000,
+      path: "/",
+    }); // 1 hour
     return res.status(200).json({
       message: "User logged in successfully",
       user: { username: user.username, email: user.email, id: user._id },
@@ -77,7 +84,6 @@ async function loginUserController(req, res) {
   } catch (error) {
     console.error("Error logging in user:", error);
     throw error;
-    return res.status(500).json({ message: "Internal server error" });
   }
 }
 
@@ -95,12 +101,18 @@ async function logoutUserController(req, res) {
     // Add the token to the blacklist
     await blacklistModel.create({ token });
     // Clear the token from cookies
-    res.clearCookie("token");
+    const isProduction = process.env.NODE_ENV === "production";
+
+    res.clearCookie("token", {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
+      path: "/",
+    });
     return res.status(200).json({ message: "User logged out successfully" });
   } catch (error) {
     console.error("Error logging out user:", error);
     throw error;
-    return res.status(500).json({ message: "Internal server error" });
   }
 }
 /**

@@ -1,6 +1,9 @@
 const { PDFParse } = require("pdf-parse");
 const fs = require("fs/promises");
-const {generateInterviewReport,generateResumePdf }= require("../services/ai.service");
+const {
+  generateInterviewReport,
+  generateResumePdf,
+} = require("../services/ai.service");
 const interviewReportModel = require("../model/interviewReport.model");
 /**
  * @description Controller to generate interview report based on user self description, resume pdf and job description
@@ -80,18 +83,19 @@ async function getAllInterviewReportsController(req, res) {
  * @description Controller to generate resume pdf based on user self description, resume and job description
  */
 async function generateResumePdfController(req, res) {
-  const{interviewReportId}=req.params;
+  const { interviewReportId } = req.params;
+
+  const mongoose = require("mongoose");
+
+  if (!mongoose.Types.ObjectId.isValid(interviewReportId)) {
+    return res.status(400).json({
+      message: "Invalid interview report ID",
+    });
+  }
   const interviewReport = await interviewReportModel.findOne({
     _id: interviewReportId,
     user: req.user.id,
   });
-  const mongoose = require("mongoose");
-
-if (!mongoose.Types.ObjectId.isValid(interviewReportId)) {
-  return res.status(400).json({
-    message: "Invalid interview report ID",
-  });
-}
   if (!interviewReport) {
     return res.status(404).json({ message: "Interview report not found" });
   }
